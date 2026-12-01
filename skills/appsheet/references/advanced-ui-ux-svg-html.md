@@ -12,7 +12,11 @@ In AppSheet, rich-text HTML rendering is **not** handled by standard `Show` colu
 1. **Column Setup:** Set column type to **`LongText`**.
 2. **Text Format Option:** In the column definition settings, set **Text format** to **`HTML`** (or `Markdown`).
 3. **Supported Views:** Rich-formatted HTML is rendered in **Detail views** (the only documented place; official announcement: https://discuss.google.dev/t/rich-text-formatting-in-preview-program/74589). In Table, Deck, or Card views the column shows the raw text, so the **tags stay visible as literal text** (they are not stripped). Do not rely on Form preview rendering (unverified).
-4. **Line breaks:** a 2025 community bug report showed HTML-format LongText dropping newline characters; use `<br>` / `<p>` explicitly, or `SUBSTITUTE([Notes], CHAR(10), "<br>")` for free-text fields (https://discuss.google.dev/t/bug-appsheet-longtext-html-formatting-issue-no-line-breaks/187352).
+4. **Line breaks:** a 2025 community bug report showed HTML-format LongText dropping newline characters; use `<br>` / `<p>` explicitly, or replace literal newlines (`CHAR()` is not supported in AppSheet) for free-text fields (https://discuss.google.dev/t/bug-appsheet-longtext-html-formatting-issue-no-line-breaks/187352):
+   ```appsheet
+   SUBSTITUTE([Notes], "
+   ", "<br>")
+   ```
 
 ---
 
@@ -65,9 +69,9 @@ CONCATENATE(
   "<h4>Invoice Line Items</h4>",
   "<table>",
   "<tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>",
-  "<tr><td>Consulting Hours</td><td>", [Hours], "</td><td>", TEXT([Rate], "$#,##0.00"), "</td><td>", TEXT([Hours] * [Rate], "$#,##0.00"), "</td></tr>",
-  "<tr><td>Site Travel</td><td>1</td><td>", TEXT([TravelFee], "$#,##0.00"), "</td><td>", TEXT([TravelFee], "$#,##0.00"), "</td></tr>",
-  "<tr><td><b>Grand Total Due</b></td><td></td><td></td><td><b>", TEXT([TotalDue], "$#,##0.00"), "</b></td></tr>",
+  "<tr><td>Consulting Hours</td><td>", [Hours], "</td><td>", TEXT([Rate]), "</td><td>", TEXT([Hours] * [Rate]), "</td></tr>",
+  "<tr><td>Site Travel</td><td>1</td><td>", TEXT([TravelFee]), "</td><td>", TEXT([TravelFee]), "</td></tr>",
+  "<tr><td><b>Grand Total Due</b></td><td></td><td></td><td><b>", TEXT([TotalDue]), "</b></td></tr>",
   "</table>"
 )
 ```
@@ -142,7 +146,7 @@ CONCATENATE(
     "<img src=", '"', "data:image/svg+xml;utf8,",
     ENCODEURL(CONCATENATE(
       "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='16' viewBox='0 0 100 16'><rect width='100' height='16' rx='8' fill='#e9ecef'/><rect width=' ",
-      MIN(LIST(100, INT([Phase1Pct]))),
+      MIN(LIST(100, ROUND([Phase1Pct]))),
       "' height='16' rx='8' fill='#007bff'/><text x='50' y='12' font-family='Arial' font-size='10' fill='#333333' text-anchor='middle' font-weight='bold'>",
       [Phase1Pct], "%</text></svg>"
     )),
@@ -152,7 +156,7 @@ CONCATENATE(
     "<img src=", '"', "data:image/svg+xml;utf8,",
     ENCODEURL(CONCATENATE(
       "<svg xmlns='http://www.w3.org/2000/svg' width='100' height='16' viewBox='0 0 100 16'><rect width='100' height='16' rx='8' fill='#e9ecef'/><rect width=' ",
-      MIN(LIST(100, INT([Phase2Pct]))),
+      MIN(LIST(100, ROUND([Phase2Pct]))),
       "' height='16' rx='8' fill='#28a745'/><text x='50' y='12' font-family='Arial' font-size='10' fill='#333333' text-anchor='middle' font-weight='bold'>",
       [Phase2Pct], "%</text></svg>"
     )),
@@ -316,7 +320,7 @@ CONCATENATE(
       [MetricTitle],
       "</text>",
       "<text x='20' y='75' font-family='Arial, sans-serif' font-size='32' font-weight='bold' fill='#212121'>",
-      TEXT([CurrentValue], "$#,##0"),
+      TEXT([CurrentValue]),
       "</text>",
       "<text x='20' y='102' font-family='Arial, sans-serif' font-size='13' font-weight='bold' fill=' ",
       IFS([ChangePercentage] >= 0, "#2e7d32", TRUE, "#c62828"),
@@ -344,7 +348,7 @@ CONCATENATE(
   IFS([Progress] >= 1.0, "%232e7d32", [Progress] >= 0.5, "%231976d2", TRUE, "%23f57c00"),
   "' stroke-width='10' stroke-linecap='round' ",
   "stroke-dasharray='283' ",
-  "stroke-dashoffset=' ", TEXT(283 * (1 - MIN(LIST([Progress], 1.0))), "0"), "' ",
+  "stroke-dashoffset=' ", ROUND(283 * (1 - MIN(LIST([Progress], 1.0)))), "' ",
   "transform='rotate(-90 60 60)' />",
   "<text x='60' y='66' font-family='Arial, sans-serif' font-size='20' font-weight='bold' text-anchor='middle' fill='%23212121'>",
   CONCATENATE(ROUND([Progress] * 100), "%"),

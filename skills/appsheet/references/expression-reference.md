@@ -254,10 +254,10 @@ Inverts the boolean value of a condition.
 
 ### `ISBLANK(Value)` & `ISNOTBLANK(Value)`
 Checks whether a column value, text string, or list contains data or is empty.
-- **Example 1 (Conditional Field Requirement):** Make `[RejectionReason]` required only when status is rejected.
+- **Example 1 (Lock Approved Rows):** Allow editing only while `[ApprovalDate]` is still blank.
   ```appsheet
-  -- In Required_If for RejectionReason column:
-  [Status] = "Rejected"
+  -- In Editable_If:
+  ISBLANK([ApprovalDate])
   ```
 - **Example 2 (Dynamic Action Display):** Display the "Download Invoice" action only when a PDF link exists.
   ```appsheet
@@ -472,7 +472,7 @@ Rounds numeric values to whole integers. `ROUND` takes a single argument (`ROUND
   ```
 - **Example 2 (Shipping Container Calculation with CEILING):** Calculate boxes required when items must fit in boxes of 12.
   ```appsheet
-  CEILING([TotalItemCount] / 12)
+  CEILING([TotalItemCount] / 12.0)
   ```
 - **Example 3 (Billable Whole Hours with FLOOR):** Bill clients only for full completed hours worked.
   ```appsheet
@@ -494,7 +494,7 @@ Returns the absolute value (magnitude without sign) of a number.
 Returns the integer remainder after dividing `Dividend` by `Divisor`.
 - **Example 1 (Alternating Table Row Highlighting):** Determine if a row index is even or odd for styling.
   ```appsheet
-  MOD([RowNumber], 2) = 0
+  MOD([_ROWNUMBER], 2) = 0
   ```
 - **Example 2 (Batch Assignment Distribution):** Distribute inspection tickets evenly across 4 work teams.
   ```appsheet
@@ -638,15 +638,15 @@ Launches a different AppSheet application. The argument is the app's `appName` U
   LINKTOROW([VehicleID], "Vehicle_Detail", "FleetTracking-992817")
   ```
 
-### `LINKURL("https://...")`
-Opens an external HTTP/HTTPS URL, phone link, or mailto link in the device browser or default application.
-- **Example 1 (Launch Google Maps Turn-by-Turn Navigation):** Open GPS navigation for a customer's site address.
+### `LINKURL(hyperlink)`
+Extracts and returns the raw URL string from a `HYPERLINK(url, text)` value (it is **not** a deep-link opener; external URL actions take a plain URL string directly).
+- **Example 1 (Extract URL from a Hyperlink Column):** Retrieve the underlying URL from a stored hyperlink expression.
   ```appsheet
-  LINKURL(CONCATENATE("https://www.google.com/maps/dir/?api=1&destination=", ENCODEURL([SiteAddress])))
+  LINKURL([WebsiteHyperlink])
   ```
-- **Example 2 (Open Cloud Storage PDF Attachment):** Open a document stored on Google Drive or S3.
+- **Example 2 (Parse URL from Constructed Hyperlink):** Extract the URL part of a `HYPERLINK()` result for use in another expression.
   ```appsheet
-  LINKURL([DocumentPublicURL])
+  LINKURL(HYPERLINK(CONCATENATE("https://www.google.com/maps/dir/?api=1&destination=", ENCODEURL([SiteAddress])), "Directions"))
   ```
 
 ---

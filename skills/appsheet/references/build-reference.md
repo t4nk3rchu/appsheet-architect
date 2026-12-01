@@ -8,7 +8,7 @@ Verified on 2026-11-13 against support.google.com/appsheet
 
 ## 1. View types
 
-Sources: .../answer/10106772 (list), 10106514 (deck/table), 10106385 (detail), 10106384 (dashboard), 10106383 (calendar), 10106601 (map), 10107847 (chart), 11911809 (onboarding + global view options), 10108214 (view events). 11 types are listed officially; no others.
+Sources: .../answer/10106772 (list), 10106514 (deck/table), 10106385 (detail), 10106384 (dashboard), 10106383 (calendar), 10106601 (map), 10107847 (chart), 11911809 (onboarding), 10108214 (view events). 11 types are listed officially; no others.
 
 | View | Best for | Key settings | Gotchas |
 |---|---|---|---|

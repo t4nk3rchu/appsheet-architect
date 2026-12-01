@@ -50,10 +50,12 @@ AppSheet converts the following expressions into native SQL `WHERE` clauses:
 | :--- | :--- | :--- |
 | `[Status] = "Open"` | `WHERE status = 'Open'` | ✅ **Pushed Down** |
 | `[Amount] > 100` | `WHERE amount > 100` | ✅ **Pushed Down** |
-| `[CreatedAt] >= TODAY() - 30` | `WHERE created_at >= '2026-07-29'` (unverified: docs only document comparisons to constants; TODAY() arithmetic is not mentioned) | ✅ **Pushed Down** |
+| `[CreatedAt] >= TODAY() - 30` | `WHERE created_at >= '2026-07-29'` (reduces to a constant date at runtime before execution, per `answer/10104706`) | ✅ **Pushed Down** |
 | `IN([Department], {"Sales", "Support"})` | `WHERE department IN ('Sales', 'Support')` | ✅ **Pushed Down** |
 | `AND([Status] = "Open", [AssignedTo] = USEREMAIL())` | `WHERE status = 'Open' AND assigned_to = 'user@co.com'` | ✅ **Pushed Down** |
 | `IN([DeptID], SELECT(UserDepts[DeptID], [Email] = USEREMAIL()))` | Subquery pre-evaluated on server -> `WHERE dept_id IN (...)` | ✅ **Pushed Down** |
+
+> **Note:** `AND()` and `IN()` pushdown are not supported when using **Salesforce** as a data provider (`answer/10104706`).
 
 ### Expressions that Break SQL Pushdown
 
@@ -89,7 +91,7 @@ $$\text{Total Operations} = \text{Rows in Table} \times \text{Virtual Columns} \
 
 ## 4. Sync Settings & Caching Strategy
 
-Configure under **Behavior > Offline/Sync** (verify exact labels in the editor):
+Configure under **Settings > Offline mode** and **Settings > Performance** (legacy editor: **Behavior > Offline/Sync**):
 
 | Setting | Recommendation | Architectural Impact |
 | :--- | :--- | :--- |
@@ -202,7 +204,7 @@ Configure utility reference columns (`CreatedBy`, `StatusRef`, `CategoryRef`) as
 | Resource / Layer | Hard Limit / Threshold | Architectural Consequence |
 | :--- | :--- | :--- |
 | **Client Device Compressed Cache** | **5 MB or 10 MB** (device-dependent) | Total local database ceiling; images/files stored separately. |
-| **Spreadsheet size guideline** | **100K rows / 1,000 columns** (answer/10104789) | A guideline for spreadsheet sources, not a hard ceiling for all backends. Google Sheets itself caps at 10M cells. |
+| **Spreadsheet size guideline** | **100K rows / 1,000 columns** (answer/10104789) | A guideline for spreadsheet sources, not a hard ceiling for all backends. Google Sheets itself caps at 20M cells. |
 | **Parallel Table Loading** | Self-service plans: **2–3**, Business: **4–5** (Performance Analyzer docs); Enterprise "10" is community-reported only | Slowest single table gates sync duration regardless of thread count. |
 | **AppSheet Database (ASDB) Caps** | Free: **1,000**, Core: **2,500**, Ent: **200,000** rows | Limits are per database, not per table (20 tables, 100 columns/table). |
 | **Google Sheets API Rate Limit** | **300 read + 300 write requests / min / project; 60 / min / user / project** | Apps sharing a Google Cloud project share the quota. |

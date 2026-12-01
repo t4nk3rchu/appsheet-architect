@@ -117,7 +117,7 @@ AppSheet appears to download **all columns of every synced row** to the client d
 1. **1:1 Extension Table Pattern (Split Wide Tables):**
    - Instead of a single 120-column `Employees` table, split into:
      - `Employees_Core` (15 columns: `EmployeeID`, `Name`, `Email`, `Department`, `Title`, `Status`, `Photo`) $\to$ Used in all general List, Table, and Deck views.
-     - `Employees_HR_Private` (50 columns: `SSN`, `BankDetails`, `Salary`, `EmergencyContacts`, `TaxInfo`) with `Ref` key `EmployeeID` and `IsPartOf = TRUE` $\to$ Restrict it with a **Security Filter** (e.g. `USERROLE() = "HR"`): views do NOT stop data from syncing to the device, only security filters do.
+     - `Employees_HR_Private` (50 columns: `SSN`, `BankDetails`, `Salary`, `EmergencyContacts`, `TaxInfo`) with `Ref` key `EmployeeID` and `IsPartOf = TRUE` $\to$ Restrict it with a **Security Filter** (e.g. `LOOKUP(USEREMAIL(), "Users", "Email", "Role") = "HR"`): views do NOT stop data from syncing to the device, only security filters do.
    - *Result:* a smaller sync payload for general users (no measured figure).
 2. **Vertical Column Reduction via `EnumList`:**
    - ❌ *Anti-Pattern:* 20 separate `Yes/No` columns for permissions (`CanEditOrders`, `CanDeleteOrders`, `CanApproveRefunds`, ...).

@@ -47,9 +47,9 @@ AND(
 Triggers periodically based on a time schedule:
 - **Schedule Cadence**: Daily, Weekly, Monthly (custom cron also reported; hourly cadence unverified).
 - **Timezone**: Explicit timezone setting (e.g. `America/Los_Angeles`).
-- **Execution Mode**:
-  - **Single run** (label unverified): Runs once per scheduled time (useful for summary reports).
-  - **For Each Row in Table**: Iterates across every row in the table matching a filter condition.
+- **`For Each Row In Table` Toggle**:
+  - **OFF**: Runs once per scheduled time without table data (`Run a data action` steps are disallowed; useful for summary reports or tableless webhooks).
+  - **ON**: Reveals `Table` and `Filter Condition`, iterating across every matching row. *(Note: tasks with return values like Apps Script only update the last row; chain a second data-change bot for multi-row return values.)*
 
 #### Scheduled Filter Expression Pattern
 ```appsheet
@@ -73,14 +73,14 @@ AND(
 
 ### 3.2 Call a Webhook
 - **URL**: Target REST endpoint URL.
-- **HTTP Method**: `GET`, `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
+- **HTTP Method**: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`.
 - **HTTP Headers**: e.g. `Authorization: Bearer {token}`, `Content-Type: application/json`.
 - **JSON Body Template**: Custom JSON payload embedding AppSheet fields.
 
 ### 3.3 Create a File (PDF / Excel / CSV / HTML)
 - **Output Folder**: Google Drive / Cloud Storage folder path.
 - **File Name Prefix**: Formula: `CONCATENATE("Invoice_", [InvoiceID], "_", TEXT(TODAY(), "YYYYMMDD"))`.
-- **File Format**: `PDF`, `XLSX`, `CSV`, `HTML` (JSON/XML unverified).
+- **File Format**: `PDF`, `XLSX`, `CSV`, `HTML`, `JSON`, `XML`, `ICS_Calendar`.
 - **Page Settings**: Portrait/Landscape, Page Size (Letter, A4), Margins.
 
 ### 3.4 Run a Data Action
@@ -100,7 +100,7 @@ When generating PDFs, emails, or text documents, AppSheet uses template tags enc
 ```markdown
 Invoice ID: <<[InvoiceID]>>
 Customer Name: <<[CustomerID].[Name]>>
-Total Amount: <<TEXT([Total], "$#,##0.00")>>
+Total Amount: <<TEXT([Total])>>
 Date: <<TEXT([CreatedDate], "MM/DD/YYYY")>>
 ```
 
@@ -110,14 +110,14 @@ Iterates over rows of a related child list:
 | Item | Unit Price | Qty | Subtotal |
 | :--- | :--- | :--- | :--- |
 <<Start: [Related InvoiceDetails]>>
-| <<[ItemDescription]>> | <<TEXT([UnitPrice], "$#,##0.00")>> | <<[Quantity]>> | <<TEXT([Subtotal], "$#,##0.00")>> |
+| <<[ItemDescription]>> | <<TEXT([UnitPrice])>> | <<[Quantity]>> | <<TEXT([Subtotal])>> |
 <<End>>
 ```
 
 ### 4.3 Conditional Blocks (`<<If>> ... <<EndIf>>`)
 ```markdown
 <<If: [Discount] > 0>>
-Special Promotional Discount Applied: <<TEXT([Discount], "$#,##0.00")>>
+Special Promotional Discount Applied: <<TEXT([Discount])>>
 <<EndIf>>
 ```
 

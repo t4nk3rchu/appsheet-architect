@@ -69,7 +69,7 @@ There is no `AddOrUpdate` action. The `Add` page documents only that the new row
     {
       "OrderID": "ORD-1001",
       "Customer": "Acme Corp",
-      "OrderDate": "2026-08-28",
+      "OrderDate": "08/28/2026",
       "Status": "Pending",
       "Total": 1450.00
     }
@@ -155,8 +155,6 @@ There is no `AddOrUpdate` action. The `Add` page documents only that the new row
 ### Success Response (`200 OK`)
 The official page documents no response body. Row data is shown below as an example; add/edit responses are commonly wrapped as `{"Rows":[...]}` (community-reported), so inspect the real response.
 
-The official page documents no response body. Row data is shown below as an example; add/edit responses are commonly wrapped as `{"Rows":[...]}` (community-reported), so inspect the real response.
-
 ```json
 [
   {
@@ -186,7 +184,7 @@ No `401` is documented. Mismatched keys are rejected and logged to the audit his
 ### Outbound Webhooks (from AppSheet Bots)
 AppSheet bots can trigger HTTP requests to external endpoints on row events:
 - **URL**: `https://api.yourdomain.com/v1/webhook`
-- **HTTP Method**: `GET`, `GET`, `POST`, `PUT`, `PATCH`, or `DELETE`
+- **HTTP Method**: `GET`, `POST`, `PUT`, `PATCH`, or `DELETE`
 - **HTTP Headers**: Custom authorization headers (e.g. `Authorization: Bearer <token>`)
 - **Body Template**:
   ```json
