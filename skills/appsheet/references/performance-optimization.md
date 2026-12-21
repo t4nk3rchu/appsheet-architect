@@ -98,7 +98,24 @@ Configure under **Settings > Offline mode** and **Settings > Performance** (lega
 | **Delta Sync** | **ON** | Only fetches tables modified since last sync. (Requires Google Sheets or AppSheet DB and Core plan or above; tables with Security Filters full-sync; can leave stale computed values). |
 | **Server Caching** | **ON** for lookup tables | Caches static, read-only tables on AppSheet servers for up to 5 minutes (Core plan or above). |
 | **Background Sync** | **ON** (Automatic Updates) | Syncs on app start, when changes are queued, or when local data is older than 30 minutes. |
-| **Delayed Sync** | Pair with **Automatic updates** | Queues changes on the device and sends them on sync; the queue protects against data loss. Do NOT disable it as a "fix": instead have users wait for sync to finish before closing the app, and check for unsynced changes (official: answer/10107724). |
+| **Delayed Sync** | **ON** for offline/field; **OFF** for shared-row approval apps | **Offline / field capture:** keep ON (+ Automatic updates) so the queue protects unsent inserts (`answer/10107724`), and tell users to wait for sync before closing. **Online multi-user approval apps on Google Sheets:** turn **OFF** (foreground sync) to prevent stale queued full-row snapshots from overwriting newer updates (see below). |
+
+### Full-Row Snapshot & Multi-User Approval Sync Profile
+
+- **Full-Row Snapshot / Last-Write-Wins risk [field-verified]:** On Google Sheets, each `Edit row` command sends a **full-row snapshot** at the time of the user action — **not** a field-level patch. With `Delayed sync = ON`, if a user approves a record (or runs a multi-step Grouped Action) and closes the app/tab before the offline queue flushes, the stuck `Edit row` (even a minor step like clearing a temp column) uploads hours or days later and **overwrites the entire row**, rolling back status/step/counters and re-triggering notification Bots or duplicate approvals.
+- **Recommended `Settings > Performance` profile for online multi-user approval apps [design]:**
+
+| Option | Value | Purpose |
+| :--- | :--- | :--- |
+| **Sync on start** | **ON** | Always fetch the latest state on open; avoid acting on stale rows. |
+| **Delayed sync** | **OFF** | Force foreground sync on Save/Approve; eliminate offline queues that roll back shared rows. |
+| **Automatic updates** | **ON** | Push changes immediately and periodically pull updates while open. |
+| **Delta sync** | **ON** | Reload only changed tables, reducing foreground sync wait time. |
+| **Server caching** | **OFF** | Avoid ~5-minute lookup-table lag (tables with Security Filters do not use this cache anyway). |
+| **Store content for offline use** | **OFF** | Avoid preloading files/PDFs that bloat storage and slow startup. |
+| **Offline sync** | **OFF** | Avoid Last-Write-Wins conflicts in real-time approval workflows. |
+
+- **Companion Action rule [design]:** With Delayed Sync OFF, merge same-row `Edit row` steps inside a Grouped Action (e.g., clear `temp_note = ""` in the final `Set values` step rather than a separate step) to cut foreground sync round-trips and reduce partial-chain failures.
 
 ---
 

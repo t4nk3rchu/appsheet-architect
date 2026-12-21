@@ -4,6 +4,34 @@ This guide details advanced techniques for elevating AppSheet UI/UX using **HTML
 
 ---
 
+## Table of Contents
+1. [HTML Formatting in AppSheet (`LongText` Columns)](#1-html-formatting-in-appsheet-longtext-columns)
+   - [How HTML Rendering Works in AppSheet](#how-html-rendering-works-in-appsheet)
+   - [AppSheet HTML Sanitizer: Whitelisted Tags vs Stripped Elements](#appsheet-html-sanitizer-whitelisted-tags-vs-stripped-elements)
+   - [Verified HTML Formula Examples (`LongText`, Format: `HTML`)](#verified-html-formula-examples-longtext-format-html)
+   - [Embedding Dynamic SVGs Directly Inside `LongText` (HTML Format) Columns](#embedding-dynamic-svgs-directly-inside-longtext-html-format-columns)
+2. [Dynamic SVGs (Client-Side Visuals)](#2-dynamic-svgs-client-side-visuals)
+   - [Why Use Dynamic SVGs in AppSheet?](#why-use-dynamic-svgs-in-appsheet)
+   - [Where to Put the Formula](#where-to-put-the-formula)
+   - [The Recommended `ENCODEURL()` Pattern for Dynamic SVGs](#the-recommended-encodeurl-pattern-for-dynamic-svgs)
+   - [⚠️ Critical Quoting Rules (Tested by Author)](#-critical-quoting-rules-tested-by-author)
+   - [SVG Optimization & Clean Architecture Rules](#svg-optimization--clean-architecture-rules)
+   - [What You CAN'T Do in AppSheet SVGs (Traps & Failure Modes)](#what-you-cant-do-in-appsheet-svgs-traps--failure-modes)
+   - [❌ Bad vs ✅ Good SVG Code Comparison](#-bad-vs--good-svg-code-comparison)
+3. [Production-Ready Dynamic SVG Formula Templates](#3-production-ready-dynamic-svg-formula-templates)
+   - [Template 1: Dynamic KPI Metric Card](#template-1-dynamic-kpi-metric-card)
+   - [Template 2: Radial / Donut Progress Gauge (0% to 100%)](#template-2-radial--donut-progress-gauge-0-to-100)
+   - [Template 3: Status Badge Pill with Dynamic Theme](#template-3-status-badge-pill-with-dynamic-theme)
+   - [Template 4: Dynamic 5-Star Rating Component](#template-4-dynamic-5-star-rating-component)
+   - [Template 5: Horizontal Pipeline Stepper](#template-5-horizontal-pipeline-stepper)
+   - [Template 6: Production-Grade Multi-State Vertical Stepper (in `LongText` HTML)](#template-6-production-grade-multi-state-vertical-stepper-in-longtext-html)
+   - [Template 7: Animated Vertical Stepper (Image column only / at-risk in HTML LongText)](#template-7-animated-vertical-stepper-image-column-only--at-risk-in-html-longtext)
+4. [QuickChart.io Visual Integration](#4-quickchartio-visual-integration)
+   - [Standard Formula Pattern (Bar / Line / Radar / Donut Chart)](#standard-formula-pattern-bar--line--radar--donut-chart)
+   - [QuickChart Performance Best Practices & Safeguards](#quickchart-performance-best-practices--safeguards)
+
+---
+
 ## 1. HTML Formatting in AppSheet (`LongText` Columns)
 
 ### How HTML Rendering Works in AppSheet

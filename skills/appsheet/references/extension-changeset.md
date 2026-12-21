@@ -139,6 +139,8 @@ Creates or updates a user interface view.
      "viewColumns": ["OrderID", "CustomerRef", "OrderDate", "TotalAmount", "Status"]
    }
    ```
+4. **Detail View (`viewType: "detail"`):**
+   - `quickEditColumns`: Array of column names to enable inline Quick Edit on the Detail view (do not use `"properties": { "Allow quick edit": "true" }` on Detail views).
 
 ---
 
@@ -212,5 +214,43 @@ Applies dynamic visual styling (icons, text color, bolding, highlights).
   "textColor": "#dc3545",
   "bold": "true",
   "icon": "alert-circle"
+}
+```
+
+---
+
+### `add_bot` — Create an Automation Bot
+Creates a new Automation bot with a `data_change` (default) or `scheduled` event and one or more steps (`Run a task` or `Run a data action`). Skipped safely if a bot with `name` already exists.
+
+* **Required:** `name`, `steps` (non-empty array). `data_change` also requires `table`.
+* **Task step types (`steps[].task`):**
+  - `"email"`: `to`, optional `cc`, `bcc`, `subject`, `body`
+  - `"notification"`: `to`, `title`, `body`, optional `deepLink`
+  - `"webhook"`: `url` (required), optional `verb`, `contentType`, `body`, `headers`
+  - `"file"` (Create a new file — PDF/XLSX/CSV/HTML…): optional `fileFormat` (`PDF`|`XLSX`|`CSV`|`HTML`|`JSON`|`XML`|`ICS_Calendar`), `template`, `folderPath`, `fileNamePrefix`, `disableTimestamp` (`"true"`/`"false"`), `pageOrientation` (`Portrait`|`Landscape`), `pageSize` (`A4`|`Letter`|…)
+  - Escape hatch for any extra task field: `taskProps: { "<Exact Editor Label>": "value" }`
+* **Control-flow step types (`steps[].type`):**
+  - `"branch_on_a_condition"`: `condition`, optional `yesSteps` / `noSteps` (nested step arrays)
+  - `"wait"`: `waitFor` (`"WaitForCondition"` | `"WaitForPeriod"`), `condition` or `period`
+  - `"call_a_process"`: `process`
+  - `"return_values"`
+
+```json
+{
+  "op": "add_bot",
+  "name": "Export_Approved_PDF",
+  "table": "Orders",
+  "dataChangeType": ["Updates"],
+  "condition": "[Status] = \"Approved\"",
+  "steps": [
+    {
+      "name": "Create PDF File",
+      "task": "file",
+      "fileFormat": "PDF",
+      "fileNamePrefix": "CONCATENATE(\"Order_\", [OrderID])",
+      "disableTimestamp": "true",
+      "pageSize": "A4"
+    }
+  ]
 }
 ```

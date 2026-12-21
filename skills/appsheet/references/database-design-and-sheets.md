@@ -153,7 +153,8 @@ graph TD
 #### Cause 1: Client Sync Queue Drop / Premature Browser Tab Closure (#1 Silent Cause)
 - **Mechanism:** When a user submits a form, the row is written to the device's **local client storage (IndexedDB in browser / SQLite in mobile)**. It has not yet reached Google Sheets. If the user immediately closes the browser tab, locks their phone, or goes offline before the orange sync spinner completes, the queued POST request is aborted and permanently lost.
 - **Fix:**
-  1. Educate users to wait for the sync to finish before closing the web tab or mobile app, and check for unsynced changes before closing. Do not disable Delayed Sync: the official docs say the queue protects against data loss and recommend pairing it with Automatic updates.
+  1. **Offline / field-capture apps:** Keep Delayed Sync ON (paired with Automatic updates — the queue protects inserts from data loss) and educate users to wait for sync to finish and check for unsynced changes before closing the web tab or mobile app.
+  2. **Online multi-user shared-row approval apps (Google Sheets):** Turn **Delayed sync = OFF** and **Offline sync = OFF** (foreground sync) to avoid stale queued **full-row snapshots** rolling back status/steps via **Last-Write-Wins** when a stuck `Edit row` flushes later (see `performance-optimization.md` §4 for the full Sync profile).
 
 ---
 
@@ -217,7 +218,7 @@ When a user reports a missing row, follow this diagnostic checklist in order:
 
 ### Concurrency Prevention Checklist
 1. **Primary Key Initial Value:** Set to `UNIQUEID()` or `UNIQUEID("UUID")`. Never use `=MAX()+1` or row numbers.
-2. **Delayed Sync:** Keep it paired with Automatic updates; have users wait for sync to complete and check for unsynced changes before closing.
+2. **Delayed Sync (depends on workload):** Keep ON (+ Automatic updates) for offline/field capture apps and wait for sync before closing; turn **Delayed sync = OFF** and **Offline sync = OFF** for online multi-user shared-row approval apps to avoid Last-Write-Wins full-row rollbacks (see `performance-optimization.md` §4).
 3. **Form Submissions:** Advise users to verify the sync completes before closing the app (the `Auto save` form setting is unverified as a loss-prevention measure).
 4. **Sheet Hygiene:** Delete all blank trailing rows and columns in the Google Sheet. Ensure `ARRAYFORMULA` calculations reside in row 1 only.
 5. **High Concurrency Migration:** If concurrent-write problems persist, consider migrating backend storage to **Cloud SQL** (PostgreSQL/MySQL); no documented user-count threshold.

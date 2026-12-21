@@ -140,7 +140,7 @@ Rules: only actions on the same source table as the view are eligible; multiple 
 | Current method | Define inputs in the action's Advanced > Inputs (name + initial value); reference `[_INPUT].[name]` in a data-change action (13779963) |
 | Legacy `INPUT("name", default)` | Page 11621688 says it is "no longer supported"; use `[_INPUT]`. The two cannot be mixed in the same action/task |
 | Sources of value | App: dialog prompts user. Automation: "Run a data action" step, "Set row values". Referenced Action: binding expression |
-| Rules | Reference input directly; nested expressions such as `[Amount]+[_INPUT].[Amount]` suppress the prompt. `[_THIS]`/`[_INPUT]` not supported in an input's initial value. Inputs only for the set-column-values action type |
+| Rules | Reference input directly; nested expressions such as `[Amount]+[_INPUT].[Amount]` suppress the prompt. `[_THIS]`/`[_INPUT]` not supported in an input's initial value. Inputs only for the set-column-values action type. Official doc `10107706#advanced` says empty Initial value makes an input required (caller binding), but in the runtime user dialog blank values still save **[field-verified]**; enforce requiredness on the target column |
 | Not documented | Supported input data types; max number/size of inputs |
 
 ---
